@@ -9,6 +9,7 @@
     const all = {};
     for (let i = 0; i < localStorage.length; i++) {
       const k = localStorage.key(i);
+      if (/^xyLink/.test(k)) continue; // 星語連線的憑證不上傳到存檔
       all[k] = localStorage.getItem(k);
     }
     return all;
@@ -51,6 +52,9 @@
     if (!json.data) return { ok: true, empty: true };
     const parsed = JSON.parse(json.data);
     const ls = parsed.localStorage || {};
+    // 星語連線：憑證不從存檔還原；已綁定星語時，星星以星語的雲端為準，不用存檔裡的舊數字
+    const linked = !!localStorage.getItem('xyLink');
+    Object.keys(ls).forEach(k => { if (/^xyLink/.test(k) || (linked && k === 'totalStars')) delete ls[k]; });
     if (mergeMode === 'replace') {
       // 可選：清理本地不存在於雲端的鍵（目前僅覆蓋，不清理）
       Object.keys(ls).forEach(k => localStorage.setItem(k, ls[k]));
